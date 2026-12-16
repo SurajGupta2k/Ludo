@@ -51,28 +51,44 @@ export default function Invite() {
 
   return (
     <main className="page narrow">
-      <h1>🎉 You're invited!</h1>
-      <div className="card form-card">
-        {loadError && <p className="error" role="alert">{loadError}</p>}
-        {!info && !loadError && <p className="muted">Loading room {code}…</p>}
-        {info && (
-          <p>
-            <strong>{info.hostName}</strong> invited you to a{' '}
-            <strong>{info.mode === 'magic' ? '✨ Magic' : '🎲 Classic'}</strong> game —{' '}
-            {info.joined}/{info.playerCount} players joined
-            {info.status !== 'lobby' ? ' (game already started)' : ''}.
-          </p>
-        )}
-        <p className="muted">Room code: <strong className="room-code-inline">{code}</strong></p>
+      <div className="page-head">
+        <span className="eyebrow">Private invite</span>
+        <h1>You&rsquo;re invited!</h1>
+        <p className="muted">Take your seat at the table — no sign-up, no download.</p>
+        <div className="royal-divider" aria-hidden="true"><span /></div>
+      </div>
+      <div className="card form-card royal-form">
+        {loadError && <p className="error" role="alert" style={{ marginTop: 0 }}>{loadError}</p>}
+        <div className="invite-summary">
+          {!info && !loadError && <p className="muted">Loading room {code}…</p>}
+          {info && (
+            <p>
+              <strong>{info.hostName}</strong> invited you to a{' '}
+              <strong>{info.mode === 'magic' ? 'Magic' : 'Classic'}</strong> game
+              {info.status !== 'lobby' ? ' (game already started)' : ''}.
+            </p>
+          )}
+          <div className="invite-meta">
+            {info && (
+              <>
+                <span className="invite-chip">{info.mode === 'magic' ? 'Magic mode' : 'Classic mode'}</span>
+                <span className="invite-chip">{info.joined}/{info.playerCount} players joined</span>
+              </>
+            )}
+            <span className="invite-chip">Room&nbsp;<span className="code-display">{code}</span></span>
+          </div>
+        </div>
         {alreadyIn && (
-          <p className="muted">You already have a seat in this room — joining again will reconnect you.</p>
+          <p className="banner-warn" style={{ marginTop: 14 }}>
+            You already have a seat in this room — joining again will reconnect you.
+          </p>
         )}
         <GuestPicker guest={guest} onChange={setGuest} autoFocus />
         {error && <p className="error" role="alert">{error}</p>}
         <button type="button" className="btn btn-primary btn-big" disabled={busy || !!loadError} onClick={join}>
           {busy ? 'Joining…' : 'Join room'}
         </button>
-        <p className="muted">No sign-up, no download. <Link to="/create">Create your own room</Link> instead.</p>
+        <p className="form-note">No sign-up, no download. <Link to="/create">Create your own room</Link> instead.</p>
       </div>
     </main>
   );

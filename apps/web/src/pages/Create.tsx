@@ -57,17 +57,21 @@ export default function Create() {
 
   return (
     <main className="page narrow">
-      <h1>Create a room</h1>
-      <p className="muted">Pick your settings, then share the invite link with friends. No sign-up needed.</p>
-      <div className="card form-card">
+      <div className="page-head">
+        <span className="eyebrow">Host a game</span>
+        <h1>Create a room</h1>
+        <p className="muted">Pick your settings, then share the invite link with friends. No sign-up needed.</p>
+        <div className="royal-divider" aria-hidden="true"><span /></div>
+      </div>
+      <div className="card form-card royal-form">
         <GuestPicker guest={guest} onChange={setGuest} autoFocus />
         <OptionGroup label="Mode" value={mode} onChange={setMode} options={[
-          { value: 'classic', label: '🎲 Classic', hint: 'The original rules' },
-          { value: 'magic', label: '✨ Magic', hint: 'Power-ups & barriers' },
+          { value: 'classic', label: 'Classic', hint: 'The original rules' },
+          { value: 'magic', label: 'Magic', hint: 'Power-ups & barriers' },
         ]} />
         <OptionGroup label="Players" value={playerCount} onChange={(v) => setPlayerCount(v as 2 | 4)} options={[
-          { value: 2, label: '2 players' },
-          { value: 4, label: '4 players' },
+          { value: 2, label: '2 players', hint: 'Head to head' },
+          { value: 4, label: '4 players', hint: 'Full table' },
         ]} />
         <OptionGroup label="Turn timer" value={timer} onChange={setTimer} options={[
           { value: 45, label: 'Relaxed', hint: '45s' },
@@ -76,12 +80,16 @@ export default function Create() {
         ]} />
         <label className="toggle-row">
           <input type="checkbox" checked={botFill} onChange={(e) => setBotFill(e.target.checked)} />
-          <span>Fill empty seats with bots 🤖</span>
+          <span>
+            Fill empty seats with bots
+            <small>Start right away, even if friends are still joining.</small>
+          </span>
         </label>
         {error && <p className="error" role="alert">{error}</p>}
         <button type="button" className="btn btn-primary btn-big" disabled={busy} onClick={submit}>
           {busy ? 'Creating…' : 'Create & get invite link'}
         </button>
+        <p className="form-note">You will get a private invite link and a 6-character room code to share.</p>
       </div>
     </main>
   );
