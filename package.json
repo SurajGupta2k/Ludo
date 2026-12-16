@@ -1,0 +1,26 @@
+{
+  "name": "ludo-magic-rooms",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev:server & npm run dev:web; wait",
+    "dev:server": "npm run dev -w @ludo/server",
+    "dev:web": "npm run dev -w @ludo/web",
+    "build": "npm run build -w @ludo/engine && npm run build -w @ludo/server && npm run build -w @ludo/web",
+    "test": "npm run test -w @ludo/engine && npm run test -w @ludo/server",
+    "test:engine": "npm run test -w @ludo/engine",
+    "test:server": "npm run test -w @ludo/server",
+    "smoke": "node scripts/smoke.mjs",
+    "start": "npm run start -w @ludo/server"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}
