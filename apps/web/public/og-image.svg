@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Ludo Magic Rooms — play Ludo with friends">
+  <!-- Original Open Graph image, 1200x630. -->
+  <rect width="1200" height="630" fill="#1e1b4b"/>
+  <circle cx="1030" cy="90" r="260" fill="#2a2666"/>
+  <circle cx="90" cy="580" r="220" fill="#2a2666"/>
+  <!-- mini board -->
+  <g>
+    <rect x="760" y="110" width="360" height="360" rx="36" fill="#fff8e7"/>
+    <rect x="792" y="142" width="120" height="120" rx="20" fill="#f6c1c1"/>
+    <rect x="968" y="142" width="120" height="120" rx="20" fill="#bfe8cd"/>
+    <rect x="968" y="318" width="120" height="120" rx="20" fill="#fbe3a1"/>
+    <rect x="792" y="318" width="120" height="120" rx="20" fill="#c3d6fb"/>
+    <rect x="924" y="142" width="32" height="296" fill="#ffffff"/>
+    <rect x="792" y="274" width="296" height="32" fill="#ffffff"/>
+    <circle cx="852" cy="202" r="30" fill="#e23b3b" stroke="#ffffff" stroke-width="7"/>
+    <circle cx="1028" cy="202" r="30" fill="#1faa59" stroke="#ffffff" stroke-width="7"/>
+    <circle cx="1028" cy="378" r="30" fill="#f2b705" stroke="#ffffff" stroke-width="7"/>
+    <circle cx="852" cy="378" r="30" fill="#2f6fed" stroke="#ffffff" stroke-width="7"/>
+    <circle cx="940" cy="290" r="34" fill="#8b5cf6" stroke="#ffffff" stroke-width="7"/>
+  </g>
+  <!-- dice -->
+  <g transform="rotate(10 1080 500)">
+    <rect x="1010" y="430" width="140" height="140" rx="28" fill="#ffffff"/>
+    <circle cx="1048" cy="468" r="15" fill="#1e1b4b"/>
+    <circle cx="1112" cy="468" r="15" fill="#1e1b4b"/>
+    <circle cx="1080" cy="500" r="15" fill="#8b5cf6"/>
+    <circle cx="1048" cy="532" r="15" fill="#1e1b4b"/>
+    <circle cx="1112" cy="532" r="15" fill="#1e1b4b"/>
+  </g>
+  <text x="80" y="210" font-family="Verdana, Geneva, sans-serif" font-size="76" font-weight="bold" fill="#fff8e7">Ludo Magic</text>
+  <text x="80" y="300" font-family="Verdana, Geneva, sans-serif" font-size="76" font-weight="bold" fill="#fcd34d">Rooms</text>
+  <text x="80" y="380" font-family="Verdana, Geneva, sans-serif" font-size="34" fill="#c9c6e8">Tap a link. Enter your name.</text>
+  <text x="80" y="430" font-family="Verdana, Geneva, sans-serif" font-size="34" fill="#c9c6e8">Play with friends in under 30 seconds.</text>
+  <text x="80" y="510" font-family="Verdana, Geneva, sans-serif" font-size="26" font-weight="bold" fill="#fff8e7">Classic &amp; Magic · No download · No sign-up</text>
+</svg>

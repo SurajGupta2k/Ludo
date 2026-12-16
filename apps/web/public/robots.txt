@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /room/
+Disallow: /r/
+
+# Ludo Magic Rooms (working title) — private rooms are unlisted and not for indexing.
