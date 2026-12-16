@@ -23,14 +23,14 @@ export default function TurnBanner({ game, mySeat, names }: Props) {
   let text: string;
   if (game.phase === 'game_over') {
     const winner = game.players.find((p) => p.seat === game.winnerSeat);
-    text = `🏆 ${names?.[game.winnerSeat ?? -1] ?? winner?.name ?? 'Someone'} wins!`;
+    text = `${names?.[game.winnerSeat ?? -1] ?? winner?.name ?? 'Someone'} takes the crown`;
   } else if (mine) {
     text =
-      game.phase === 'waiting_for_roll' ? '🎲 Your turn — roll the dice!' :
-      game.phase === 'waiting_for_move' ? `Your turn — move a token (${game.diceValue ?? ''})` :
+      game.phase === 'waiting_for_roll' ? 'Your turn — roll the dice' :
+      game.phase === 'waiting_for_move' ? `Your turn — move a token ${game.diceValue ?? ''} step${game.diceValue === 1 ? '' : 's'}` :
       'Use +1 Step, or skip?';
   } else {
-    text = `Waiting for ${currentName}…`;
+    text = `${currentName} is playing…`;
   }
 
   const totalMs = game.config.turnTimerSeconds * 1000;
@@ -38,8 +38,17 @@ export default function TurnBanner({ game, mySeat, names }: Props) {
   const pct = leftMs !== null && totalMs > 0 ? Math.min(100, (leftMs / totalMs) * 100) : null;
 
   return (
-    <div className="turn-banner" aria-live="polite">
-      <strong>{text}</strong>
+    <div className={`turn-banner${mine && game.phase !== 'game_over' ? ' my-turn' : ''}`}
+      data-colour={current?.colour} aria-live="polite">
+      <strong className="turn-text">
+        {current && game.phase !== 'game_over' && (
+          <span className={`colour-dot colour-bg-${current.colour}`} aria-hidden="true" />
+        )}
+        {text}
+        {pct !== null && game.phase !== 'game_over' && (
+          <span className={`turn-seconds${pct < 25 ? ' low' : ''}`}>{Math.ceil((leftMs ?? 0) / 1000)}s</span>
+        )}
+      </strong>
       {game.lastEvent && <span className="muted last-event">{game.lastEvent}</span>}
       {pct !== null && game.phase !== 'game_over' && (
         <div className="timer-track" role="progressbar" aria-label="Turn time left"

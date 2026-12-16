@@ -14,10 +14,14 @@ export default function Join() {
 
   return (
     <main className="page narrow">
-      <h1>Join a room</h1>
-      <p className="muted">Enter the 6-character code your friend shared.</p>
-      <div className="card form-card">
-        <label className="label" htmlFor="room-code">Room code</label>
+      <div className="page-head">
+        <span className="eyebrow">Join friends</span>
+        <h1>Join a room</h1>
+        <p className="muted">Enter the 6-character code your friend shared.</p>
+        <div className="royal-divider" aria-hidden="true"><span /></div>
+      </div>
+      <div className="card form-card royal-form">
+        <label className="label" htmlFor="room-code" style={{ marginTop: 0 }}>Room code</label>
         <input
           id="room-code" className="input input-code" value={code} autoFocus
           maxLength={6} autoCapitalize="characters" autoComplete="off" spellCheck={false}
@@ -26,8 +30,8 @@ export default function Join() {
           onKeyDown={(e) => { if (e.key === 'Enter') submit(); }}
         />
         {error && <p className="error" role="alert">{error}</p>}
-        <button type="button" className="btn btn-primary btn-big" onClick={submit}>Continue</button>
-        <p className="muted">No code yet? <Link to="/create">Create your own room</Link> or <Link to="/computer">play vs computer</Link>.</p>
+        <button type="button" className="btn btn-primary btn-big" onClick={submit}>Continue to lobby</button>
+        <p className="form-note">No code yet? <Link to="/create">Create your own room</Link> or <Link to="/computer">play vs computer</Link>.</p>
       </div>
     </main>
   );

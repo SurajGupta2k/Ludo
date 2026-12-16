@@ -86,12 +86,12 @@ export default function Board({ game, mySeat, onTokenClick, barrierTargets, onCe
         if (SAFE_SQUARES.includes(track) && !sc) content = <span className="cell-mark">★</span>;
         if (game.mode === 'magic' && MAGIC_SQUARES.includes(track)) {
           cls += ' magic-cell';
-          content = <span className="cell-mark">✨</span>;
+          content = <span className="cell-mark magic-mark">✦</span>;
         }
         const barrier = barrierBySquare.get(track);
         if (barrier) {
           cls += ' has-barrier';
-          content = <span className="cell-mark barrier-mark" title={`Barrier (${barrier.roundsLeft} rounds left)`}>🧱</span>;
+          content = <span className="cell-mark barrier-mark" title={`Barrier (${barrier.roundsLeft} rounds left)`}>◆</span>;
         }
       } else if (home) {
         cls += ` home-cell colour-bg-${home}`;
@@ -102,7 +102,7 @@ export default function Board({ game, mySeat, onTokenClick, barrierTargets, onCe
           return row >= o.row && row < o.row + 6 && col >= o.col && col < o.col + 6;
         });
         if (yard) {
-          cls += ` yard colour-bg-${yard}${activeColours.has(yard) ? '' : ' yard-inactive'}`;
+          cls += ` yard yard-${yard} colour-bg-${yard}${activeColours.has(yard) ? '' : ' yard-inactive'}`;
           const o = YARD_ORIGIN[yard];
           const inner = row > o.row && row < o.row + 5 && col > o.col && col < o.col + 5;
           if (inner) cls += ' yard-inner';
@@ -121,7 +121,7 @@ export default function Board({ game, mySeat, onTokenClick, barrierTargets, onCe
             aria-label={`Place barrier on square ${track}`}
             onClick={() => onCellClick?.(track)}
           >
-            🧱
+            <span className="cell-mark barrier-mark" aria-hidden="true">◆</span>
           </button>
         ) : (
           <div key={k} className={cls} style={{ gridRow: row + 1, gridColumn: col + 1 }} aria-hidden="true">
@@ -133,6 +133,7 @@ export default function Board({ game, mySeat, onTokenClick, barrierTargets, onCe
   }
 
   return (
+    <div className="board-wrap">
     <div className="board" role="group" aria-label="Ludo board">
       <div className="board-grid">
         {cells}
@@ -180,6 +181,13 @@ export default function Board({ game, mySeat, onTokenClick, barrierTargets, onCe
           </div>
         );
       })}
+    </div>
+    <p className="board-legend" aria-hidden="true">
+      <span><span className="legend-mark safe">★</span> Safe</span>
+      {game.mode === 'magic' && <span><span className="legend-mark magic">✦</span> Magic</span>}
+      {game.mode === 'magic' && <span><span className="legend-mark barrier">◆</span> Barrier</span>}
+      <span><span className="legend-mark home">♛</span> Home column</span>
+    </p>
     </div>
   );
 }

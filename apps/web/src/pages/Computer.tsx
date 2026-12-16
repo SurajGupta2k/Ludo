@@ -9,6 +9,7 @@ import Dice from '../components/Dice';
 import PowerupTray from '../components/PowerupTray';
 import TurnBanner from '../components/TurnBanner';
 import { loadGuest } from '../lib/guest';
+import '../game.css';
 
 type Difficulty = 'easy' | 'medium' | 'hard';
 const BOT_NAMES = ['Robo', 'Pixel', 'Turbo'];
@@ -21,23 +22,37 @@ export default function Computer() {
   const [game, setGame] = useState<GameState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [barrierArmed, setBarrierArmed] = useState(false);
+  const [gameId, setGameId] = useState(0);
+  const [lastRoll, setLastRoll] = useState<{ value: number; roller?: string; seq: number } | null>(null);
 
   const start = useCallback(() => {
     const guest = loadGuest();
     const players = [{ name: guest.name.trim() || 'You', isBot: false }];
-    for (let i = 1; i < playerCount; i++) players.push({ name: `${BOT_NAMES[i - 1]} 🤖`, isBot: true });
+    for (let i = 1; i < playerCount; i++) players.push({ name: BOT_NAMES[i - 1], isBot: true });
     setError(null);
     setBarrierArmed(false);
+    setGameId((n) => n + 1);
     setGame(createGame({ mode, playerCount, turnTimerSeconds: 3600, players }));
   }, [mode, playerCount]);
 
   /** Run a mutating engine action on a clone, then publish it. */
-  const act = useCallback((fn: (g: GameState) => void) => {
+  const act = useCallback((fn: (g: GameState) => unknown) => {
     setGame((prev) => {
       if (!prev) return prev;
       const next = structuredClone(prev);
       try {
-        fn(next);
+        const result = fn(next);
+        // Capture rolled value from engine events: auto-pass clears
+        // diceValue before the state is published.
+        if (Array.isArray(result)) {
+          const rolled = result.find(
+            (e) => e?.type === 'dice_rolled' && typeof e?.value === 'number',
+          ) as { value: number; seat?: number } | undefined;
+          if (rolled) {
+            const roller = next.players.find((p) => p.seat === rolled.seat)?.name;
+            setLastRoll((prevRoll) => ({ value: rolled.value, roller, seq: (prevRoll?.seq ?? 0) + 1 }));
+          }
+        }
         setError(null);
         return next;
       } catch (e) {
@@ -63,12 +78,12 @@ export default function Computer() {
               targetGlobalSquare: targets[Math.floor(Math.random() * targets.length)],
             });
           } else {
-            rollDice(g, seat);
+            return rollDice(g, seat);
           }
         } else if (g.phase === 'waiting_for_move') {
           if (g.mode === 'magic' && bot?.powerups.includes('magic_dice') && !g.powerupUsedThisTurn
               && (g.diceValue ?? 6) <= 2 && Math.random() < 0.6) {
-            usePowerup(g, seat, 'magic_dice');
+            return usePowerup(g, seat, 'magic_dice');
             return;
           }
           const randomChance = difficulty === 'easy' ? 0.6 : difficulty === 'medium' ? 0.2 : 0;
@@ -100,14 +115,15 @@ export default function Computer() {
 
   if (!game) {
     return (
-      <main className="page narrow">
-        <h1>Play vs Computer 🤖</h1>
-        <p className="muted">Instant game against bots — same rules, no room needed.</p>
+      <main className="page narrow computer-page">
+        <p className="royal-eyebrow">Solo table</p>
+        <h1>Play vs Computer</h1>
+        <p className="muted">An instant game against bots — same rules, no room needed.</p>
         <div className="card form-card">
           <fieldset className="option-group">
             <legend className="label">Mode</legend>
             <div className="option-row">
-              {([['classic', '🎲 Classic'], ['magic', '✨ Magic']] as [Mode, string][]).map(([v, label]) => (
+              {([['classic', 'Classic'], ['magic', '✦ Magic']] as [Mode, string][]).map(([v, label]) => (
                 <button key={v} type="button" aria-pressed={mode === v}
                   className={`btn btn-option${mode === v ? ' selected' : ''}`}
                   onClick={() => setMode(v)}>{label}</button>
@@ -134,7 +150,7 @@ export default function Computer() {
               ))}
             </div>
           </fieldset>
-          <button type="button" className="btn btn-primary btn-big" onClick={start}>▶ Start game</button>
+          <button type="button" className="btn btn-primary btn-big" onClick={start}>Start game</button>
         </div>
       </main>
     );
@@ -145,11 +161,11 @@ export default function Computer() {
   game.players.forEach((p) => { names[p.seat] = p.name; });
   const onPowerup = (type: PowerupType) => {
     if (type === 'barrier') { setBarrierArmed((v) => !v); return; }
-    act((g) => { usePowerup(g, HUMAN_SEAT, type); });
+    act((g) => usePowerup(g, HUMAN_SEAT, type));
   };
 
   return (
-    <main className="page room-page">
+    <main className="page room-page computer-page">
       {error && <p className="error" role="alert">{error}</p>}
       <section className="game-layout">
         <div className="game-main">
@@ -163,27 +179,34 @@ export default function Computer() {
             }}
           />
           <div className="game-controls">
-            <Dice
-              value={game.diceValue}
-              canRoll={game.currentSeat === HUMAN_SEAT && game.phase === 'waiting_for_roll'}
-              onRoll={() => { setBarrierArmed(false); act((g) => { rollDice(g, HUMAN_SEAT); }); }}
-            />
+            <div className="dice-dock">
+              <Dice
+                value={game.diceValue}
+                canRoll={game.currentSeat === HUMAN_SEAT && game.phase === 'waiting_for_roll'}
+                rollerLabel={names[game.currentSeat]}
+                lastRollOverride={lastRoll}
+                resetKey={gameId}
+                onRoll={() => { setBarrierArmed(false); act((g) => rollDice(g, HUMAN_SEAT)); }}
+              />
+            </div>
             <PowerupTray game={game} mySeat={HUMAN_SEAT} barrierArmed={barrierArmed}
               onUse={onPowerup}
               onSkipPlusOne={() => act((g) => { skipPlusOne(g, HUMAN_SEAT); })} />
           </div>
           {game.phase === 'game_over' && (
             <div className="card result-card">
-              <h2>🏆 {names[game.winnerSeat ?? -1] ?? 'Winner'} wins!</h2>
+              <p className="result-crown" aria-hidden="true">♛</p>
+              <h2>{names[game.winnerSeat ?? -1] ?? 'Winner'} takes the crown</h2>
               <ol className="rankings">
                 {game.rankings.map((seat) => (
-                  <li key={seat}><strong>{names[seat]}</strong>
-                    <span className="muted"> — ⚔️ {game.players.find((p) => p.seat === seat)?.captures ?? 0} captures</span>
+                  <li key={seat} className={seat === game.winnerSeat ? 'rank-winner' : undefined}>
+                    <strong>{names[seat]}</strong>
+                    <span className="muted">{game.players.find((p) => p.seat === seat)?.captures ?? 0} captures</span>
                   </li>
                 ))}
               </ol>
               <div className="share-row">
-                <button type="button" className="btn btn-primary btn-big" onClick={start}>🔁 Play again</button>
+                <button type="button" className="btn btn-primary btn-big" onClick={start}>Play again</button>
                 <button type="button" className="btn btn-secondary" onClick={() => setGame(null)}>Change setup</button>
               </div>
             </div>
@@ -192,11 +215,15 @@ export default function Computer() {
         <aside className="game-side">
           <div className="seat-grid">
             {game.players.map((p) => (
-              <div key={p.seat} className={`seat-card colour-${p.colour}${game.currentSeat === p.seat && game.phase !== 'game_over' ? ' current-turn' : ''}`}>
-                <span className="seat-avatar">{p.isBot ? '🤖' : loadGuest().avatar}</span>
+              <div key={p.seat} data-colour={p.colour}
+                className={`seat-card colour-${p.colour}${game.currentSeat === p.seat && game.phase !== 'game_over' ? ' current-turn' : ''}${p.seat === HUMAN_SEAT ? ' is-you' : ''}`}>
+                <span className="seat-avatar" aria-hidden="true">{p.isBot ? '🤖' : loadGuest().avatar}</span>
                 <div className="seat-info">
-                  <strong>{p.name}{p.seat === HUMAN_SEAT ? ' (you)' : ''}</strong>
-                  <span className="muted">🏠 {p.tokens.filter((t) => t === 56).length}/4 home · ⚔️ {p.captures} captures</span>
+                  <strong className="seat-name">{p.name}
+                    {p.seat === HUMAN_SEAT && <span className="seat-tag tag-you">You</span>}
+                    {p.isBot && <span className="seat-tag">Bot</span>}
+                  </strong>
+                  <span className="muted seat-detail">{p.tokens.filter((t) => t === 56).length}/4 home · {p.captures} capture{p.captures === 1 ? '' : 's'}</span>
                 </div>
               </div>
             ))}

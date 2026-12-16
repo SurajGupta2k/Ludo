@@ -10,6 +10,7 @@ import TurnBanner from '../components/TurnBanner';
 import { clearRoomCred, loadGuest, loadRoomCred, saveRoomCred } from '../lib/guest';
 import { emitAck, getSocket } from '../lib/socket';
 import type { ChatMessage, JoinAck, Snapshot } from '../lib/types';
+import '../game.css';
 
 export default function Room() {
   const { code: rawCode = '' } = useParams();
@@ -22,6 +23,7 @@ export default function Room() {
   const [connected, setConnected] = useState(false);
   const [copied, setCopied] = useState(false);
   const [barrierArmed, setBarrierArmed] = useState(false);
+  const [lastRoll, setLastRoll] = useState<{ value: number; roller?: string; seq: number } | null>(null);
   const joinedRef = useRef(false);
 
   useEffect(() => {
@@ -71,6 +73,14 @@ export default function Room() {
     setError(null);
     const ack = await emitAck(event, payload);
     if (!ack.ok) setError(ack.error.message);
+    // The ack carries engine events; an auto-pass snapshot has diceValue
+    // already cleared, so capture the rolled value here for the dice dock.
+    const events = (ack as { events?: { type?: string; value?: number }[] }).events;
+    const rolled = events?.find((e) => e.type === 'dice_rolled' && typeof e.value === 'number');
+    if (rolled && typeof rolled.value === 'number') {
+      const value = rolled.value;
+      setLastRoll((prev) => ({ value, roller: loadGuest().name.trim() || 'You', seq: (prev?.seq ?? 0) + 1 }));
+    }
     return ack;
   }, []);
 
@@ -89,7 +99,8 @@ export default function Room() {
 
   if (fatal) {
     return (
-      <main className="page narrow">
+      <main className="page narrow room-page">
+        <p className="royal-eyebrow">Private royal room</p>
         <h1>Couldn't join room {code}</h1>
         <div className="card form-card">
           <p className="error" role="alert">{fatal}</p>
@@ -101,7 +112,8 @@ export default function Room() {
   }
   if (!snapshot) {
     return (
-      <main className="page narrow">
+      <main className="page narrow room-page">
+        <p className="royal-eyebrow">Private royal room</p>
         <h1>Room {code}</h1>
         <p className="muted">Connecting… {connected ? '' : '(waiting for server)'}</p>
       </main>
@@ -142,26 +154,32 @@ export default function Room() {
     const p = game.players.find((pl) => pl.seat === seat);
     if (!p) return undefined;
     const finished = p.tokens.filter((t) => t === 56).length;
-    return `🏠 ${finished}/4 home · ⚔️ ${p.captures} captures${p.forfeited ? ' · forfeited' : ''}`;
+    return `${finished}/4 home · ${p.captures} capture${p.captures === 1 ? '' : 's'}${p.forfeited ? ' · forfeited' : ''}`;
   };
 
   return (
     <main className="page room-page">
-      {!connected && <p className="banner-warn" role="status">🔌 Reconnecting… your seat is held.</p>}
+      {!connected && <p className="banner-warn" role="status">Reconnecting… your seat is held.</p>}
       {error && <p className="error" role="alert">{error}</p>}
 
       {room.status === 'lobby' && (
         <section className="lobby">
-          <h1>Room <span className="room-code-big">{code}</span></h1>
-          <p className="muted">
-            {room.settings.mode === 'magic' ? '✨ Magic' : '🎲 Classic'} · {room.settings.playerCount} players ·{' '}
-            {room.settings.turnTimerSeconds}s turns{room.settings.botFill ? ' · bots fill empty seats' : ''}
-          </p>
-          <div className="share-row">
-            <button type="button" className="btn btn-primary" onClick={copyLink}>
-              {copied ? '✓ Link copied!' : '🔗 Copy invite link'}
-            </button>
-            <a className="btn btn-secondary" href={whatsapp} target="_blank" rel="noreferrer">💬 WhatsApp</a>
+          <div className="room-plaque">
+            <p className="royal-eyebrow">Private royal room</p>
+            <h1 className="room-code-big" aria-label={`Room code ${code}`}>{code}</h1>
+            <p className="room-settings">
+              <span className="setting-chip">{room.settings.mode === 'magic' ? '✦ Magic' : 'Classic'}</span>
+              <span className="setting-chip">{room.settings.playerCount} players</span>
+              <span className="setting-chip">{room.settings.turnTimerSeconds}s turns</span>
+              {room.settings.botFill && <span className="setting-chip">Bots fill empty seats</span>}
+            </p>
+            <div className="share-row">
+              <button type="button" className="btn btn-primary" onClick={copyLink}>
+                {copied ? '✓ Link copied' : 'Copy invite link'}
+              </button>
+              <a className="btn btn-secondary" href={whatsapp} target="_blank" rel="noreferrer">Share on WhatsApp</a>
+            </div>
+            <p className="muted invite-hint">Friends tap the link, pick a name, and take a seat — no account needed.</p>
           </div>
           <div className="seat-grid">
             {room.seats.map((seat, i) => (
@@ -177,20 +195,20 @@ export default function Room() {
           <div className="lobby-actions">
             <button type="button" className={`btn ${mySeatInfo?.ready ? 'btn-secondary' : 'btn-primary'} btn-big`}
               onClick={() => void act('ready', { ready: !mySeatInfo?.ready })}>
-              {mySeatInfo?.ready ? '✓ Ready (tap to undo)' : "I'm ready!"}
+              {mySeatInfo?.ready ? '✓ Ready — tap to undo' : "I'm ready"}
             </button>
             {isHost && (
               <>
                 <button type="button" className="btn btn-secondary"
                   disabled={!room.seats.some((s) => s === null)}
-                  onClick={() => void act('add_bot')}>🤖 Add bot</button>
+                  onClick={() => void act('add_bot')}>Add a bot</button>
                 <button type="button" className="btn btn-primary btn-big"
-                  onClick={() => void act('start_game')}>▶ Start game</button>
+                  onClick={() => void act('start_game')}>Start game</button>
               </>
             )}
             <button type="button" className="btn btn-ghost" onClick={() => void leave()}>Leave room</button>
           </div>
-          {!isHost && <p className="muted">Waiting for the host to start…</p>}
+          {!isHost && <p className="muted lobby-waiting">Waiting for the host to start the game…</p>}
           <ChatPanel messages={messages} disabled={!connected}
             onSend={(text) => void act('chat', { text })} />
         </section>
@@ -210,31 +228,37 @@ export default function Room() {
               }}
             />
             <div className="game-controls">
-              <Dice
-                value={game.diceValue}
-                canRoll={connected && game.currentSeat === mySeat && game.phase === 'waiting_for_roll'}
-                onRoll={() => { setBarrierArmed(false); void act('roll'); }}
-              />
+              <div className="dice-dock">
+                <Dice
+                  value={game.diceValue}
+                  canRoll={connected && game.currentSeat === mySeat && game.phase === 'waiting_for_roll'}
+                  rollerLabel={names[game.currentSeat]}
+                  lastRollOverride={lastRoll}
+                  resetKey={`${code}-${room.status}`}
+                  onRoll={() => { setBarrierArmed(false); void act('roll'); }}
+                />
+              </div>
               <PowerupTray game={game} mySeat={mySeat} barrierArmed={barrierArmed}
                 onUse={onPowerup} onSkipPlusOne={() => void act('skip_plus_one')} />
             </div>
             {room.status === 'finished' && (
               <div className="card result-card">
-                <h2>🏆 {names[game.winnerSeat ?? -1] ?? 'Winner'} wins!</h2>
+                <p className="result-crown" aria-hidden="true">♛</p>
+                <h2>{names[game.winnerSeat ?? -1] ?? 'Winner'} takes the crown</h2>
                 <ol className="rankings">
                   {game.rankings.map((seat) => {
                     const p = game.players.find((pl) => pl.seat === seat);
                     return (
-                      <li key={seat}>
+                      <li key={seat} className={seat === game.winnerSeat ? 'rank-winner' : undefined}>
                         <strong>{names[seat] ?? p?.name ?? `Seat ${seat + 1}`}</strong>
-                        <span className="muted"> — ⚔️ {p?.captures ?? 0} captures</span>
+                        <span className="muted">{p?.captures ?? 0} capture{(p?.captures ?? 0) === 1 ? '' : 's'}</span>
                       </li>
                     );
                   })}
                 </ol>
                 <div className="share-row">
                   <button type="button" className="btn btn-primary btn-big"
-                    onClick={() => void act('rematch')}>🔁 Rematch</button>
+                    onClick={() => void act('rematch')}>Rematch</button>
                   <button type="button" className="btn btn-secondary" onClick={() => void leave()}>Leave</button>
                 </div>
               </div>

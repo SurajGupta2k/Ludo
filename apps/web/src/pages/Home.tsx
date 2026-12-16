@@ -46,10 +46,31 @@ function MiniBoard() {
             <span key={i} className={on ? 'mb-pip' : 'mb-pip mb-pip-off'} />
           ))}
         </div>
+        <span className="mb-sparkle mb-sparkle-1" />
+        <span className="mb-sparkle mb-sparkle-2" />
+        <span className="mb-sparkle mb-sparkle-3" />
       </div>
     </div>
   );
 }
+
+const CrownIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6L3 8z" /><path d="M5 21h14" />
+  </svg>
+);
+const KeyIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="8" cy="15" r="4.5" /><path d="M11.2 11.8L20 3" /><path d="M16.5 6.5l3 3M13.8 9.2l2.2 2.2" />
+  </svg>
+);
+const BotIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="4" y="9" width="16" height="11" rx="3" /><path d="M12 9V4" /><circle cx="12" cy="3.2" r="1.2" fill="currentColor" stroke="none" />
+    <circle cx="9" cy="14" r="1.3" fill="currentColor" stroke="none" /><circle cx="15" cy="14" r="1.3" fill="currentColor" stroke="none" />
+    <path d="M9.5 17.5h5" />
+  </svg>
+);
 
 const PlusIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -74,27 +95,47 @@ const DiceIcon = () => (
 export default function Home() {
   return (
     <main className="page landing">
-      <section className="hero landing-hero" aria-labelledby="home-heading">
+      <section className="landing-hero" aria-labelledby="home-heading">
         <div>
           <span className="landing-eyebrow">Private rooms · Classic &amp; Magic</span>
-          <h1 id="home-heading">Tap a link, enter your name, play Ludo with friends in under 30 seconds</h1>
+          <h1 id="home-heading">Play Ludo with friends in <span className="gold-word">under 30 seconds</span></h1>
           <p className="landing-lede">
-            No download and no sign-up for your first game. Create a private room,
-            share the invite link or code, and race your four tokens home — with
-            classic rules, or Magic mode power-ups for a twist.
+            Tap a link, enter your name, and race your four tokens home. No download
+            and no sign-up for your first game — create a private room, share the
+            invite link or code, and play classic rules or Magic mode power-ups.
           </p>
           <div className="landing-ctas">
-            <Link className="btn btn-primary" to="/create" aria-label="Create a private Ludo room and get an invite link">
-              Create Room
+            <Link className="lobby-action lobby-action-primary" to="/create" aria-label="Create a private Ludo room and get an invite link">
+              <span className="lobby-action-icon"><CrownIcon /></span>
+              <span className="lobby-action-text">
+                <span className="lobby-action-title">Create Room</span>
+                <span className="lobby-action-sub">Host a private game &amp; share the invite</span>
+              </span>
+              <span className="lobby-action-arrow" aria-hidden="true">›</span>
             </Link>
-            <Link className="btn btn-secondary" to="/join" aria-label="Join a friend's Ludo room using a room code">
-              Join with Code
+            <Link className="lobby-action lobby-action-secondary" to="/join" aria-label="Join a friend's Ludo room using a room code">
+              <span className="lobby-action-icon"><KeyIcon /></span>
+              <span className="lobby-action-text">
+                <span className="lobby-action-title">Join with Code</span>
+                <span className="lobby-action-sub">Enter the 6-character room code</span>
+              </span>
+              <span className="lobby-action-arrow" aria-hidden="true">›</span>
             </Link>
-            <Link className="btn btn-secondary" to="/computer" aria-label="Play Ludo against the computer right away">
-              Play vs Computer
+            <Link className="lobby-action lobby-action-secondary" to="/computer" aria-label="Play Ludo against the computer right away">
+              <span className="lobby-action-icon"><BotIcon /></span>
+              <span className="lobby-action-text">
+                <span className="lobby-action-title">Play vs Computer</span>
+                <span className="lobby-action-sub">Jump straight in, solo</span>
+              </span>
+              <span className="lobby-action-arrow" aria-hidden="true">›</span>
             </Link>
           </div>
-          <p className="landing-note">Free to play · 2 or 4 players · Works in your phone or desktop browser</p>
+          <p className="landing-note">
+            <span>Free to play</span>
+            <span>2 or 4 players</span>
+            <span>No sign-up</span>
+            <span>Phone &amp; desktop browser</span>
+          </p>
         </div>
         <MiniBoard />
       </section>
@@ -111,7 +152,10 @@ export default function Home() {
               build blockades, and bring all four tokens home with an exact roll.
               Pure Ludo, no extras.
             </p>
-            <p><Link to="/how-to-play">Read the Classic rules</Link></p>
+            <p className="landing-mode-actions">
+              <Link to="/create">Create a room ›</Link>
+              <Link to="/how-to-play">Read the Classic rules</Link>
+            </p>
           </article>
           <article className="card landing-card landing-mode-magic">
             <span className="landing-tag">Magic</span>
@@ -121,7 +165,10 @@ export default function Home() {
               extra square, raise a barrier, or reroll the dice. Timing one well
               can turn the whole match.
             </p>
-            <p><Link to="/magic">See how Magic mode works</Link></p>
+            <p className="landing-mode-actions">
+              <Link to="/create">Create a room ›</Link>
+              <Link to="/magic">See how Magic mode works</Link>
+            </p>
           </article>
         </div>
       </section>

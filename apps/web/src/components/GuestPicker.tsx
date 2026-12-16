@@ -36,6 +36,14 @@ export default function GuestPicker({ guest, onChange, autoFocus }: Props) {
           </button>
         ))}
       </div>
+      <p className="guest-preview" aria-live="polite">
+        <span className="guest-preview-avatar" aria-hidden="true">{guest.avatar}</span>
+        <span>
+          {guest.name.trim()
+            ? <>Playing as <strong>{guest.name.trim()}</strong></>
+            : 'Your name and avatar appear in the lobby like this.'}
+        </span>
+      </p>
     </div>
   );
 }
